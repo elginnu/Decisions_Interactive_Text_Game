@@ -1,9 +1,8 @@
-"""-----------------------------------------------------------
-  Author:       Danell Nuebling
-  Class:        CS 113
-  Date:         10/18/25
-  Assignment1:  Developing a Python Program
-  -----------------------------------------------------------"""
+"""
+READ ME
+Simply run the game in terminal and enjoy, it's very short right now. Make sure you run the game in a non-protected
+directory to avoid permission errors!
+"""
 
 import re
 import json
@@ -236,13 +235,13 @@ def startSequenceBye(state, name):
             state["outcome"].append("Left the Old Man on bad terms")
 
 
-# road outside the cave
+# First Interlude Sequence
 def interludeSequenceOne(state, name):
     dramEffect(5)
     print("As you follow the road away from the cave, you come across a fork.")
     dramEffect(3)
     print("Which way do you choose?")
-    responses = {"1": "Head west, like the Old Man said.", "2": "Head east and ignore the Old Man.",
+    responses = {"1": "Head west like the Old Man said.", "2": "Head east and ignore the Old Man.",
                  "3": "Sit down and rest for awhile."}
     choice = ""
     while choice not in responses:
@@ -262,9 +261,10 @@ def interludeSequenceOne(state, name):
             state["outcome"].append("Followed the Old Man's directions and headed west")
         elif choice == "2":
             dramEffect(3)
-            print(
-                "The moment you decide to head east and ignore the Old Man's directions you hear a ruffle in the bushes.")
+            print("You think for a moment and decide to ignore the Old Man's directions.")
             dramEffect(3)
+            print("Just as you take your first step towards the east, you hear a ruffle in the bushes.")
+            dramEffect(6)
             print("Before you know it an arrow has struck you in the chest.")
             dramEffect(3)
             contBasic()
