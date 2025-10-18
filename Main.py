@@ -1,25 +1,36 @@
-"""
-9) Save the player's game data (e.g., name, decisions, outcome) to a file in JSON format using the json module """
+"""-----------------------------------------------------------
+  Author:       Danell Nuebling
+  Class:        CS 113
+  Date:         10/18/25
+  Assignment1:  Developing a Python Program
+  -----------------------------------------------------------"""
+
 import re
 import json
 import time
-import os
-from typing import Dict, Any, List
+from typing import Dict, Any
 
 
 def gameState() -> Dict[str, Any]:
     return {
-        "player_name": "",
-        "decisions": [],  # List[str]
-        "outcome": [],  # set at the end
-        "inventory": [],
+        "player_name": "",  # name given by player
+        "decisions": [],  # player decisions, for example "Chose sword"
+        "outcome": [],  # outcomes of events
+        "inventory": [],  # inventory of player
     }
 
 
-# regex for name input
+# write state to a JSON
+def saveGame(state, filename="save.json"):
+    with open(filename, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=2)
+
+
+# regex for name input, upper and lower case letters, 2 - 20 characters
 NAME_RE = re.compile(r"[A-Za-z]{2,20}$")
 
 
+# title sequence with name input
 def display_title():
     print("Loading")
     dramEffect(5)
@@ -29,7 +40,7 @@ def display_title():
     nameConfirmed = False
     while (nameConfirmed == False):
         playerName = input("Please enter your character's name: ").strip()
-        if not NAME_RE.fullmatch(playerName):
+        if not NAME_RE.fullmatch(playerName):  # regex
             print("Invalid name. Try again.")
             continue
         print("\nYour name is " + playerName + "." "\nConfirm?")
@@ -39,26 +50,27 @@ def display_title():
 
 
 # -------IO and UX helpers--------
+# simple input validation for yes no questions, returns true if yes
 def yesNoCheck():
-    print("(1) Yes or (0) No")
-    confCheck = input()
-    if (confCheck.lower() == "yes" or confCheck == "1"):
-        return True
-    else:
-        return False
+    print("(1) Yes or (Any) No")
+    confCheck = input().strip().lower()
+    return confCheck in ("y", "yes", "1")
 
 
+# pauses with dots for dramatic effect
 def dramEffect(halfSeconds):
     for i in range(halfSeconds):
         time.sleep(.5)
         print(".")
 
 
+# wait for player input to continue dialogue/story
 def contBasic():
     input("Press Enter to continue...")
     print("\033[A\033[K", end="")  # moves cursor up, clears that line
 
-#----Start Story Sequence----
+
+# ----Start Story Sequence----
 def startSequence(state, name):
     print("Suddenly you are awoken. You breathe in thick, musty air, and hear water dripping from the ceiling.")
     contBasic()
@@ -81,15 +93,18 @@ def startSequence(state, name):
     print("How do you know my name? How long were you watching me sleep in that dark corner?")
     contBasic()
     dramEffect(3)
-    print(f"Old Man: Haha! How can I not know the great {name}! You have things to do! Leave this place now and head west!")
+    print(
+        f"Old Man: Haha! How can I not know the great {name}! You have things to do! Leave this place now and head west!")
+
     contBasic()
-    startSequencePick(state) #pick items sequence
-    print(f"Old Man: Interesting choices {name}. Now go on!")
+    startSequencePick(state, name)  # pick items sequence
+
     contBasic()
-    startSequenceBye(state, name) #goodbye sequence
+    startSequenceBye(state, name)  # goodbye sequence
 
 
-def startSequencePick(state):
+# pick item before leaving cave
+def startSequencePick(state, name):
     dramEffect(4)
     print("But first you must choose two of these three items!")
     contBasic()
@@ -106,19 +121,22 @@ def startSequencePick(state):
     chosen_items = []
 
     print("Old Man: Hurry there's no time to waste!")
+    # print the choices on new line
     for num, nameC in items.items():
         print(f"({num}) {nameC}")
 
-    #pick twice
+    # pick twice
     while len(chosen_items) < 2:
         choice = input(f"\nPick item {len(chosen_items) + 1}: ")
 
+        # input validation
         if choice not in items:
             print("Invalid choice. Try again.")
             continue
 
         item_name = items[choice]
 
+        # picked the same item
         if item_name in chosen_items:
             print("You already picked that item. Choose another one.")
             continue
@@ -133,19 +151,26 @@ def startSequencePick(state):
     print("\nYou now have:")
     for item in state["inventory"]:
         print(f"- {item}")
+    print(f"Old Man: Interesting choices {name}. Now go on!")
 
+
+# leaving the Old Man for good
 def startSequenceBye(state, name):
     print("Choose a response:")
-    responses = {"1": "Thank the Old Man", "2": "Write a thank you note", "3": "Offer the man an Onion", "4": "Threaten the man", "5": "Leave"}
+    responses = {"1": "Thank the Old Man", "2": "Write a thank you note", "3": "Offer the man an Onion",
+                 "4": "Threaten the man", "5": "Leave"}
     choice = ""
+    # print the choices on new line
     while choice not in responses:
         for num, nameC in responses.items():
             print(f"({num}) {nameC}")
         choice = input()
 
+        # input validation
         if choice not in responses:
             print("Invalid choice.")
             continue
+
         if choice == "1":
             dramEffect(2)
             print(f"{name}: Thank you Old Man. I'll be on my way.")
@@ -164,13 +189,17 @@ def startSequenceBye(state, name):
                 print("The Old Man watches you like a hawk wondering what the hell you are doing.")
                 contBasic()
                 dramEffect(4)
-                print("You finished the letter and hand it to the Old Man. He reads it.")
+                print("You finish the letter and hand it to the Old Man. He reads it.")
                 dramEffect(4)
                 contBasic()
-                print("Sigh... I appreciate the thought, but you're wasting my paper! It took me weeks to make that sheet! Now go on!")
+                print(
+                    "Old Man: Sigh... I appreciate the thought, but you're wasting my paper! It took me weeks to make that sheet! Now go on!")
 
                 state["decisions"].append("Waste of paper")
                 state["outcome"].append("Left the Old Man on neutral terms")
+            else:
+                print("You left behind the pen and paper.")
+                choice = ""
         elif choice == "3":
             dramEffect(3)
             if "Sack of Onions" in state["inventory"]:
@@ -183,6 +212,9 @@ def startSequenceBye(state, name):
 
                 state["decisions"].append("Layered goodbye")
                 state["outcome"].append("Left the Old Man on great terms")
+            else:
+                print("You have no Onion to offer.")
+                choice = ""
         elif choice == "4":
             if "Sword" in state["inventory"]:
                 print(f"{name}: Old Man... I'm tired of your attitude. If you don't answer my questions I'll...")
@@ -192,37 +224,82 @@ def startSequenceBye(state, name):
                 dramEffect(3)
                 print("The Old Man scurries off into the woods...")
 
-                state["decisions"].append("Sharp goodbye")
+                state["decisions"].append("Mean goodbye")
                 state["outcome"].append("Left the Old Man on terrible terms")
+            else:
+                print("The man is Old, but he still has that sword you left behind.")
+                choice = ""
         else:
             print("You leave without saying goodbye. How rude.")
 
             state["decisions"].append("Rude goodbye")
             state["outcome"].append("Left the Old Man on bad terms")
 
+
+# road outside the cave
 def interludeSequenceOne(state, name):
+    dramEffect(5)
+    print("As you follow the road away from the cave, you come across a fork.")
+    dramEffect(3)
+    print("Which way do you choose?")
+    responses = {"1": "Head west, like the Old Man said.", "2": "Head east and ignore the Old Man.",
+                 "3": "Sit down and rest for awhile."}
+    choice = ""
+    while choice not in responses:
+        for num, nameC in responses.items():
+            print(f"({num}) {nameC}")
+        choice = input()
+
+        if choice not in responses:
+            print("Invalid choice.")
+            continue
+        if choice == "1":
+            dramEffect(3)
+            print("TO BE CONTINUED")
+            dramEffect(3)
+
+            state["decisions"].append("Chose west")
+            state["outcome"].append("Followed the Old Man's directions and headed west")
+        elif choice == "2":
+            dramEffect(3)
+            print(
+                "The moment you decide to head east and ignore the Old Man's directions you hear a ruffle in the bushes.")
+            dramEffect(3)
+            print("Before you know it an arrow has struck you in the chest.")
+            dramEffect(3)
+            contBasic()
+            print(f"The story of {name} has come to an end...")
+            dramEffect(3)
+
+            state["decisions"].append("Chose east")
+            state["outcome"].append("I didn't listen to the Old Man now I'm dead!")
+        else:
+            print("You sat down and rested for awhile.")
+            dramEffect(3)
+            choice = ""
+
+            state["decisions"].append("Took a little rest")
 
 
 def main():
     gameActive = True
-    inGame = True
     while gameActive:
-        while inGame:
-            state = gameState()
-            state["player_name"] = display_title()
-            name = state["player_name"]  # for easy reference in dialogue
-            # save name to JSON here maybe make a function to save strings to JSON
-            print(f"Welcome {name}")
-            print("Let your story begin")
-            dramEffect(5)
-            startSequence(state, name)  # talk with the Old Man
-            contBasic()
-            interludeSequenceOne(state, name)
+        state = gameState()
+        state["player_name"] = display_title()
+        name = state["player_name"]  # for easy reference in dialogue
+        print(f"Welcome {name}")
+        print("Let your story begin")
+        dramEffect(5)
+        startSequence(state, name)  # Talk with the Old Man
+        contBasic()
+        interludeSequenceOne(state, name)  # A fork in the road
+        contBasic()
 
-
-            print("The game has finished, would you like to play again?")
-            inGame = yesNoCheck()
-        return 0
+        saveGame(state)
+        print("The game has finished, would you like to play again?")
+        if not yesNoCheck():
+            break
+    return 0
 
 
 if __name__ == "__main__":
